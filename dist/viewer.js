@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
-import { createPhone } from './model.js';
-import { poses, positionPhone, sampleFoldMotion } from './poses.js';
+import { createPhone } from './model.js?v=bilingual';
+import { poses, positionPhone, sampleFoldMotion } from './poses.js?v=bilingual';
+import { language, localize } from './language.js?v=language-fade';
 
 const stage = document.querySelector('#stage');
 const modelArea = document.querySelector('#model-area');
@@ -12,10 +13,13 @@ const description = document.querySelector('#view-description');
 const buttons = [...document.querySelectorAll('[data-pose]')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const arLink = document.querySelector('#ar-link');
+const arSupported = arLink.relList.supports?.('ar');
+const arLabel = document.querySelector('#ar-label');
+const stageLabel = document.querySelector('#stage-label');
+const stageInstruction = document.querySelector('#stage-instruction');
 
-if (arLink.relList.supports?.('ar')) {
+if (arSupported) {
   arLink.removeAttribute('download');
-  document.querySelector('#ar-label').textContent = 'Xem trong không gian';
 } else {
   arLink.removeAttribute('rel');
 }
@@ -28,12 +32,15 @@ let poseTransition = null;
 const poseDuration = 1120;
 const orbitEntryDuration = 850;
 const viewRotation = new THREE.Quaternion();
-const target = { ...poses.fold, foldMix: 1, laptopMix: 0, tentMix: 0, orbitX: 0, orbitY: 0 };
+const target = { ...poses.fold, foldMix: 1, laptopMix: 0, tentMix: 0, orbitX: 0, orbitY: 0,
+  focusX: 0, focusY: 0, focusZ: 0, focusMix: 0 };
 const current = { ...target };
 const display = { power: 1, laptopMix: 0, tentMix: 0 };
 let animate = () => {};
+let setScreenLanguage;
 
-const motionProperties = ['angle', 'zoom', 'foldMix', 'laptopMix', 'tentMix', 'orbitX', 'orbitY'];
+const motionProperties = ['angle', 'zoom', 'foldMix', 'laptopMix', 'tentMix', 'orbitX', 'orbitY',
+  'focusX', 'focusY', 'focusZ', 'focusMix'];
 const detentDistance = 14;
 const velocityWindow = 80;
 const coastDamping = 16;
@@ -46,12 +53,32 @@ function foldDetent(degrees) {
   return null;
 }
 
+function describeAngle(degrees) {
+  slider.setAttribute('aria-valuetext', localize(`${degrees} độ`, `${degrees} ${degrees === 1 ? 'degree' : 'degrees'}`));
+}
+
+function updateViewerLanguage() {
+  arLabel.textContent = arSupported
+    ? localize('Xem trong không gian', 'View in your space')
+    : localize('Tải mô hình AR', 'Download AR model');
+  stageLabel.textContent = modelArea.hidden
+    ? localize('Xem thiết kế', 'Design preview')
+    : localize('Mô hình 3D', '3D model');
+  stageInstruction.textContent = modelArea.hidden
+    ? localize('Dùng thanh bên để gập và mở', 'Use the slider to fold and unfold')
+    : localize('Kéo mô hình để xoay', 'Drag the model to rotate');
+  description.textContent = localize(target.description, target.descriptionEn);
+  describeAngle(slider.valueAsNumber);
+  setScreenLanguage?.(language);
+  animate();
+}
+
 function writeSliderAngle(degrees) {
   if (slider.valueAsNumber !== degrees) slider.valueAsNumber = degrees;
   const label = `${degrees}°`;
   if (angleOutput.value === label) return;
   slider.style.setProperty('--fill', `${degrees / 1.8}%`);
-  slider.setAttribute('aria-valuetext', `${degrees} độ`);
+  describeAngle(degrees);
   angleOutput.value = label;
 }
 
@@ -147,11 +174,14 @@ function selectPose(id, angle = poses[id].angle, duration = 0) {
   const samePose = activePose === id && target.angle === angle;
   if (duration && samePose && poseTransition && id !== 'orbit') return;
   activePose = id;
+  const { focus } = poses[id];
+  const [focusX = 0, focusY = 0, focusZ = 0] = focus ?? [];
   Object.assign(target, { laptopMix: 0, tentMix: 0 }, poses[id], {
     foldMix: id === 'fold' ? 1 : 0, orbitX: 0, orbitY: 0,
+    focusX, focusY, focusZ, focusMix: Number(Boolean(focus)),
   });
   for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.pose === id));
-  description.textContent = target.description;
+  description.textContent = localize(target.description, target.descriptionEn);
   changeAngle(angle);
   if (duration && !motion.matches && !modelArea.hidden) {
     current.orbitY = THREE.MathUtils.euclideanModulo(current.orbitY + Math.PI, 2 * Math.PI) - Math.PI;
@@ -194,8 +224,7 @@ function showStatic() {
   modelArea.hidden = true;
   reset.hidden = true;
   fallback.hidden = false;
-  document.querySelector('#stage-label').textContent = 'Xem thiết kế';
-  document.querySelector('#stage-instruction').textContent = 'Dùng thanh bên để gập và mở';
+  setScreenLanguage = undefined;
   animate = () => {
     if (hingeRelease) {
       hingeRelease.velocity = 0;
@@ -208,8 +237,11 @@ function showStatic() {
     fallback.style.setProperty('--fallback-y', `${view.y}rad`);
     fallback.style.setProperty('--fallback-z', `${view.z}rad`);
     fallback.style.setProperty('--fallback-center', `${(target.angle - 180) / 4}%`);
+    const poster = buttons.find(button => button.dataset.pose === activePose)?.dataset.poster;
+    fallback.toggleAttribute('data-detail-poster', poster !== undefined);
+    if (poster !== undefined) fallback.style.setProperty('--detail-poster-position', `${Number(poster) * 100 / 11}%`);
   };
-  animate();
+  updateViewerLanguage();
 }
 
 function createStudio(renderer) {
@@ -282,7 +314,8 @@ function configure3D() {
 
   const orbitGroup = new THREE.Group();
   const poseGroup = new THREE.Group();
-  const { phone, setFold, setWallpaper, setDisplayLevels, setPoseScreens } = createPhone();
+  const { phone, setFold, setWallpaper, setDisplayLevels, setPoseScreens, setLanguage } = createPhone(undefined, language);
+  setScreenLanguage = setLanguage;
   scene.add(createShadow(), orbitGroup);
   orbitGroup.add(poseGroup);
   poseGroup.add(phone);
@@ -291,6 +324,7 @@ function configure3D() {
   const lerp = THREE.MathUtils.lerp;
   const viewEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   const desiredRotation = new THREE.Quaternion();
+  const cameraFocus = new THREE.Vector3();
   const orientation = (fold, blend) => desiredRotation.setFromEuler(viewEuler.set(
     lerp(target.x, fold.x, blend), lerp(target.y, fold.y, blend), lerp(target.z, fold.z, blend),
   ));
@@ -364,6 +398,10 @@ function configure3D() {
     }
     poseGroup.quaternion.copy(viewRotation);
     orbitGroup.rotation.set(current.orbitX, current.orbitY, 0, 'YXZ');
+    cameraFocus.set(current.focusX, current.focusY, current.focusZ)
+      .addScaledVector(phone.position, current.focusMix).applyQuaternion(viewRotation);
+    camera.position.x = cameraFocus.x;
+    camera.position.y = cameraFocus.y;
     camera.zoom = lerp(current.zoom, fold.zoom, blend);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
@@ -496,8 +534,10 @@ if (buttons.some(button => button.dataset.pose === requestedPose)) {
 
 try {
   configure3D();
+  updateViewerLanguage();
 } catch (error) {
-  console.warn('Arc Fold WebGL renderer is unavailable.', error);
+  console.warn('iPhone Duo WebGL renderer is unavailable.', error);
   showStatic();
 }
+document.addEventListener('reviewlanguagechange', updateViewerLanguage);
 

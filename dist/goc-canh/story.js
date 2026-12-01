@@ -1,12 +1,16 @@
 import * as THREE from '../vendor/three.module.min.js';
-import { createPhone } from '../model.js';
-import { poses, positionPhone, sampleFoldMotion } from '../poses.js';
+import { createPhone } from '../model.js?v=bilingual';
+import { poses, positionPhone, sampleFoldMotion } from '../poses.js?v=bilingual';
+import { language } from '../language.js?v=language-fade';
 
 const stage = document.querySelector('#story-stage');
 const visual = document.querySelector('#story-visual');
 const chapters = [...document.querySelectorAll('.chapter')];
 const copies = chapters.map(chapter => chapter.querySelector('.chapter-copy'));
 const links = [...document.querySelectorAll('.story-navigation a[href^="#"]')];
+const presetList = document.querySelector('.preset-links');
+const sourcesLink = document.querySelector('.story-source-link');
+const sources = document.querySelector(sourcesLink.hash);
 const interactive = document.querySelector('#interactive-view');
 const interactiveUrl = new URL(interactive.href);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,6 +23,11 @@ const framing = {
   closed: [4.12, 2.88],
   rightAngle: [4.21, 4.12],
   tent: [3.87, 4.41],
+  detail: [3.55, 3.18],
+  frontCamera: [1.44, 2.02],
+  rearCamera: [2.47, 2.64],
+  side: [1.98, 1.60],
+  bottom: [1.85, 2.78],
 };
 const views = chapters.map(chapter => {
   const preset = chapter.dataset.pose;
@@ -27,7 +36,7 @@ const views = chapters.map(chapter => {
   // Moving the camera by the inverse pose reproduces the interactive model's view.
   const orientation = new THREE.Euler(view.x, view.y, view.z, 'YXZ');
   const rotation = new THREE.Quaternion().setFromEuler(orientation).invert();
-  const focus = positionPhone(new THREE.Vector3(), fold, laptop, tent, view.lift).multiplyScalar(-1).toArray();
+  const focus = view.focus ?? positionPhone(new THREE.Vector3(), fold, laptop, tent, view.lift).negate().toArray();
   const [height, width] = framing[preset];
   return { fold, focus, rotation, laptop, tent, height, width, naturalLighting: 1 - laptop - tent };
 });
@@ -79,10 +88,12 @@ function makeViewer() {
   renderer.toneMappingExposure = 1.09;
   const scene = new THREE.Scene();
   const environment = makeStudio(renderer, scene);
-  const { phone, setFold, setDisplayLevels, setPoseScreens, setScreenFault, setWallpaper } = createPhone();
+  const { phone, setFold, setDisplayLevels, setPoseScreens, setScreenFault, setWallpaper, setLanguage } = createPhone(undefined, language);
   scene.add(phone);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.06, 65);
   const aim = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  const sideRotation = new THREE.Quaternion();
   const photo = new Image();
   let renderedFold = -1;
   let previousWidth = 0;
@@ -98,7 +109,7 @@ function makeViewer() {
   visual.append(canvas);
 
   return {
-    render(from, to, t, breath, fault, openingPower) {
+    render(from, to, t, breath, fault, openingPower, yawOffset = 0) {
       const width = visual.clientWidth;
       const height = visual.clientHeight;
       if (!width || !height || disposed) return;
@@ -122,7 +133,7 @@ function makeViewer() {
       const power = transitionPower * openingPower;
       const { outer, inner } = sampleFoldMotion(fold, true);
       const innerLevel = lerp(1, inner, lighting);
-      setDisplayLevels(lerp(1, outer, lighting), innerLevel, true, power);
+      setDisplayLevels(lerp(1, outer, lighting), innerLevel, motion.matches, power);
       setPoseScreens(display.laptop, display.tent);
       setScreenFault(fault ? innerLevel * power : 0);
 
@@ -134,6 +145,7 @@ function makeViewer() {
       const frameHeight = Math.max(lerp(from.height, to.height, t), lerp(from.width, to.width, t) / camera.aspect);
       const distance = frameHeight * (1 + breath) / (2 * Math.tan(degToRad(camera.fov / 2)));
       camera.quaternion.slerpQuaternions(from.rotation, to.rotation, t);
+      if (yawOffset) camera.quaternion.premultiply(sideRotation.setFromAxisAngle(up, yawOffset));
       camera.position.set(0, 0, distance).applyQuaternion(camera.quaternion).add(aim);
       renderer.render(scene, camera);
     },
@@ -144,12 +156,17 @@ function makeViewer() {
       canvas.remove();
     },
     canvas,
+    setLanguage,
   };
 }
 
 const stopPositions = [];
 const lastStep = views.length - 1;
 const closedStep = lastStep - 1;
+const finaleHash = `#${chapters[lastStep].id}`;
+const jamProgress = 30 / 180;
+const jamViewYaw = 0.72;
+const jamApproachDuration = 145;
 const wheelGestureGap = 180;
 const wheelSettleTime = 110;
 const stutterDuration = 320;
@@ -159,9 +176,10 @@ let animation = 0;
 let active = links.findIndex(link => link.hasAttribute('aria-current'));
 let finale = 'idle';
 let screenDamaged = false;
-let directFinale = location.hash === links[lastStep].hash;
+let directFinale = location.hash === finaleHash;
 let gesture = 0;
 let jammedGesture = 0;
+let jamStartedAt = 0;
 let jammedAt = 0;
 let openingAt = null;
 let lastWheelAt = -Infinity;
@@ -188,15 +206,18 @@ function vibrateIfPending() {
 }
 
 function queueOpening() {
-  if (finale !== 'jammed' || openingAt !== null) return;
-  openingAt = Math.max(performance.now(), jammedAt + (motion.matches ? 0 : stutterDuration));
+  if ((finale !== 'jamming' && finale !== 'jammed') || openingAt !== null) return false;
+  openingAt = performance.now();
   window.scrollTo({ top: stopPositions[lastStep], behavior: 'instant' });
   requestFrame();
+  return true;
 }
 
 function sampleFinale(time, y) {
   const start = stopPositions[closedStep];
-  const span = stopPositions[lastStep] - start;
+  const end = stopPositions[lastStep];
+  if (y > end && location.hash === sourcesLink.hash) return null;
+  const span = end - start;
   const gate = start + clamp(span * 0.09, 28, 72);
   if (y < gate - 10) {
     if (finale !== 'idle') setFinale('idle');
@@ -209,18 +230,34 @@ function sampleFinale(time, y) {
       setFinale('revealed');
     } else {
       jammedGesture = gesture;
-      jammedAt = performance.now();
-      setFinale('jammed');
-      vibrationPending = !motion.matches && navigator.maxTouchPoints > 0 && typeof navigator.vibrate === 'function';
-      vibrateIfPending();
+      jamStartedAt = performance.now();
+      setFinale('jamming');
     }
   }
 
+  if (y > end + 1 && ['jamming', 'jammed', 'opening'].includes(finale)) {
+    // The notes below the story must not absorb the scroll while the phone is opening.
+    window.scrollTo({ top: end, behavior: 'instant' });
+  }
+
+  if (finale === 'jamming') {
+    const progress = motion.matches ? 1 : smoothstep(time - jamStartedAt, 0, jamApproachDuration);
+    if (progress < 1) {
+      requestFrame();
+      return jamProgress * progress;
+    }
+    jammedAt = performance.now();
+    setFinale('jammed');
+    vibrationPending = !motion.matches && navigator.maxTouchPoints > 0 && typeof navigator.vibrate === 'function';
+    vibrateIfPending();
+  }
+
   if (finale === 'jammed') {
-    if (openingAt === null) return 0;
+    if (openingAt === null) return jamProgress;
+    openingAt = Math.max(openingAt, jammedAt + (motion.matches ? 0 : stutterDuration));
     if (time < openingAt) {
       requestFrame();
-      return 0;
+      return jamProgress;
     }
     setFinale('opening');
   }
@@ -229,7 +266,7 @@ function sampleFinale(time, y) {
     const timeProgress = motion.matches ? 1 : clamp((time - openingAt) / openingDuration, 0, 1);
     if (timeProgress < 1) requestFrame();
     else setFinale('revealed');
-    return 1 - (1 - timeProgress) ** 2;
+    return lerp(jamProgress, 1, 1 - (1 - timeProgress) ** 2);
   }
   return null;
 }
@@ -241,12 +278,23 @@ function measure() {
   requestFrame();
 }
 
+function keepPresetInView(link, behavior) {
+  const linkBounds = link.getBoundingClientRect();
+  const listBounds = presetList.getBoundingClientRect();
+  if (linkBounds.left < listBounds.left || linkBounds.right > listBounds.right) {
+    const center = (linkBounds.left + linkBounds.right - listBounds.left - listBounds.right) / 2;
+    presetList.scrollBy({ left: center, behavior });
+  }
+}
+
 function updateStory(time) {
   animation = 0;
   const actualY = scrollY;
   const override = sampleFinale(time, actualY);
   const y = override === null ? actualY : lerp(stopPositions[closedStep], stopPositions[lastStep], override);
   const last = lastStep;
+  const overviewOffset = override === null ? Math.max(0, actualY - stopPositions[last]) : 0;
+  stage.style.setProperty('--overview-shift', `${-overviewOffset}px`);
   let index = 0;
   while (index < last && y >= stopPositions[index + 1]) index += 1;
   const next = Math.min(index + 1, last);
@@ -260,25 +308,35 @@ function updateStory(time) {
   const elapsed = time - openingAt;
   // Keep the defect on the inner panel as it comes back on during the unfold.
   const openingPower = opening ? 1 - smoothstep(elapsed, 0, 18) + smoothstep(elapsed, 48, 104) : 1;
+  // Look toward the open edge at the 30° stop, then return to the original landscape framing.
+  const yawOffset = override !== null && index === closedStep
+    ? jamViewYaw * smoothstep(t, 0, jamProgress) * (1 - smoothstep(t, jamProgress, 0.79)) : 0;
   if (opening) stage.style.setProperty('--opening-power', openingPower);
-  viewer?.render(views[index], views[next], t, breath, screenDamaged, openingPower);
-
   if (active !== step) {
+    stage.toggleAttribute('data-overview', step === last);
     links[active]?.removeAttribute('aria-current');
-    links[step].setAttribute('aria-current', 'location');
+    const link = links[step];
+    if (link) {
+      link.setAttribute('aria-current', 'location');
+      keepPresetInView(link, reduced ? 'instant' : 'smooth');
+    }
     stage.dataset.scene = step;
+    stage.dataset.pose = chapters[step].dataset.pose;
     stage.style.setProperty('--poster-view', `${step * 100 / last}%`);
-    interactiveUrl.searchParams.set('pose', chapters[step].dataset.pose);
+    interactiveUrl.searchParams.set('pose', stage.dataset.pose);
+    interactiveUrl.searchParams.set('lang', language);
     interactive.href = interactiveUrl.href;
     active = step;
   }
+  viewer?.render(views[index], views[next], t, breath, screenDamaged, openingPower, yawOffset);
 
   for (let chapter = 0; chapter < copies.length; chapter += 1) {
     const visibility = reduced ? Number(override === null || chapter === step)
       : 1 - smoothstep(Math.abs(index + fraction - chapter), 0.14, 0.45);
     copies[chapter].style.setProperty('--copy-visibility', visibility);
     const distance = actualY - stopPositions[chapter];
-    const copyShift = override !== null ? distance : reduced ? 0 : distance * 0.82;
+    const readingOverview = chapter === last && distance >= 0 && override === null;
+    const copyShift = override !== null ? distance : reduced || readingOverview ? 0 : distance * 0.82;
     copies[chapter].style.setProperty('--copy-shift', visibility ? `${copyShift}px` : '0px');
   }
 }
@@ -289,8 +347,10 @@ function requestFrame() {
 
 function useStaticPoster() {
   stage.dataset.visual = 'unavailable';
-  const damagedPoster = new Image();
-  damagedPoster.src = new URL('./fault-views.webp', import.meta.url);
+  for (const asset of ['./fault-views.webp?v=upper-camera', './jammed-view.webp?v=upper-camera']) {
+    const poster = new Image();
+    poster.src = new URL(asset, import.meta.url);
+  }
 }
 
 try {
@@ -314,7 +374,7 @@ window.addEventListener('wheel', event => {
   }
   lastWheelAt = now;
   // A passive wheel delivery may arrive just after the scroll that caused the jam.
-  if (event.deltaY > 0 && gesture !== jammedGesture && wheelStartedAt >= jammedAt + wheelSettleTime) queueOpening();
+  if (event.deltaY > 0 && gesture !== jammedGesture && wheelStartedAt >= jamStartedAt + wheelSettleTime) queueOpening();
 }, { passive: true });
 window.addEventListener('touchstart', event => {
   swipe = event.touches.length === 1 ? { id: ++gesture, y: event.touches[0].clientY } : null;
@@ -334,20 +394,35 @@ window.addEventListener('keydown', event => {
     || event.target.closest?.('button, input, textarea, select, [contenteditable]')) return;
   if (['ArrowDown', 'PageDown', 'End', ' '].includes(event.key)) {
     gesture += 1;
-    queueOpening();
+    if (queueOpening()) event.preventDefault();
   }
+});
+sourcesLink.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  history.pushState(null, '', sourcesLink.hash);
+  sources.scrollIntoView({ behavior: 'instant' });
+  sources.focus({ preventScroll: true });
 });
 links[lastStep].addEventListener('click', event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  if (finale === 'jammed') queueOpening();
-  else if (finale === 'idle') directFinale = true;
+  if (finale === 'idle') directFinale = true;
+  else queueOpening();
 });
 window.addEventListener('hashchange', () => {
-  directFinale = finale === 'idle' && location.hash === links[lastStep].hash;
+  directFinale = finale === 'idle' && location.hash === finaleHash;
 });
 window.addEventListener('pageshow', requestFrame);
+document.addEventListener('reviewlanguagechange', () => {
+  viewer?.setLanguage(language);
+  keepPresetInView(links[active], 'instant');
+  measure();
+});
 motion.addEventListener('change', requestFrame);
 const observer = new ResizeObserver(measure);
 observer.observe(document.querySelector('#story-chapters'));
 observer.observe(visual);
 measure();
+if (location.hash === links[closedStep].hash) {
+  window.scrollTo({ top: stopPositions[closedStep], behavior: 'instant' });
+}

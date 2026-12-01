@@ -10,7 +10,11 @@ export const HALF_WIDTH = (OPEN_WIDTH - GAP) / 2;
 
 const CORNER = 0.235;
 const SCREEN_Z = DEPTH / 2 + 0.002;
+const INNER_WIDTH = OPEN_WIDTH - 0.042;
+const INNER_HEIGHT = HEIGHT - 0.052;
 const FOLD_ZONE = 0.105;
+const underDisplayUV = [0.75, 0.056];
+export const INNER_CAMERA = [(underDisplayUV[0] - 0.5) * INNER_WIDTH, (0.5 - underDisplayUV[1]) * INNER_HEIGHT, SCREEN_Z];
 const systemFont = '-apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif';
 const textFont = `"SF Pro Text", ${systemFont}`;
 const displayFont = `"SF Pro Display", ${systemFont}`;
@@ -117,6 +121,22 @@ function paintWallpaper(inside, photo) {
   paint.textAlign = 'center';
   paint.textBaseline = 'alphabetic';
   paint.fillText('09:41', canvas.width * clockX, canvas.height * 0.285, canvas.height * (inside ? 0.40 : 0.52));
+  if (inside) {
+    const [u, v] = underDisplayUV;
+    const x = canvas.width * u;
+    const y = canvas.height * v;
+    const patch = paint.createRadialGradient(x - 1, y - 1, 1, x, y, 14);
+    patch.addColorStop(0, 'rgba(40, 50, 66, .115)');
+    patch.addColorStop(.55, 'rgba(47, 55, 72, .075)');
+    patch.addColorStop(1, 'rgba(54, 60, 76, 0)');
+    paint.fillStyle = patch;
+    paint.fillRect(x - 14, y - 14, 28, 28);
+    paint.beginPath();
+    paint.arc(x, y, 8.1, 0, 2 * Math.PI);
+    paint.strokeStyle = 'rgba(43, 54, 72, .17)';
+    paint.lineWidth = 1.4;
+    paint.stroke();
+  }
   paint.restore();
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -255,7 +275,7 @@ function place(parent, geometry, material, x = 0, y = 0, z = 0) {
   return mesh;
 }
 
-function paintPoseTexture(pose, wallpaper) {
+function paintPoseTexture(pose, wallpaper, language) {
   const laptop = pose === 'laptop';
   const layout = document.createElement('canvas');
   layout.width = 1024;
@@ -302,19 +322,20 @@ function paintPoseTexture(pose, wallpaper) {
     paint.textAlign = 'right';
     paint.fillText('03:28', 908, 1247);
   } else {
+    const english = language === 'en';
     paint.fillStyle = '#213e3a';
     paint.font = `600 36px ${textFont}`;
-    paint.fillText('THỨ TƯ', 104, 215);
+    paint.fillText(english ? 'WEDNESDAY' : 'THỨ TƯ', 104, 215);
     paint.font = `500 154px ${displayFont}`;
     paint.fillText('09:41', 96, 389);
     paint.fillStyle = '#526d65';
     paint.font = `500 27px ${textFont}`;
-    paint.fillText('1 THÁNG 4', 108, 456);
+    paint.fillText(english ? 'APRIL 1' : '1 THÁNG 4', 108, 456);
     paint.fillStyle = '#dedacf';
     paint.fillRect(580, 114, 2, 492);
     paint.fillStyle = '#213e3a';
     paint.font = `600 36px ${textFont}`;
-    paint.fillText('THÁNG 4', 635, 215);
+    paint.fillText(english ? 'APRIL' : 'THÁNG 4', 635, 215);
     paint.font = `500 26px ${textFont}`;
     paint.textAlign = 'center';
     for (let day = 1; day <= 30; day += 1) {
@@ -351,11 +372,11 @@ function paintPoseTexture(pose, wallpaper) {
 
 const screenMapWithFocus = THREE.ShaderChunk.map_fragment.replace(
   'texture2D( map, vMapUv )',
-  'mix( texture2D( map, vMapUv, screenMipBias ), texture2D( poseMap, vMapUv ), poseMapBlend )',
+  'mix( texture2D( map, vMapUv, screenMipBias ), texture2D( poseMap, vMapUv, screenMipBias ), poseMapBlend )',
 );
 const screenEmissiveWithFocus = THREE.ShaderChunk.emissivemap_fragment.replace(
   'texture2D( emissiveMap, vEmissiveMapUv )',
-  'mix( texture2D( emissiveMap, vEmissiveMapUv, screenMipBias ), texture2D( poseMap, vEmissiveMapUv ), poseMapBlend )',
+  'mix( texture2D( emissiveMap, vEmissiveMapUv, screenMipBias ), texture2D( poseMap, vEmissiveMapUv, screenMipBias ), poseMapBlend )',
 );
 
 const screenFaultEffect = `
@@ -398,10 +419,11 @@ function createDisplayLighting(material) {
   return {
     light(level, reducedMotion, power) {
       material.color.copy(tint).multiplyScalar((0.12 + 0.88 * level) * power);
-      material.emissiveIntensity = intensity * level * power;
-      focus.value = reducedMotion ? 0 : 4.5 * Math.sin(Math.PI * level);
+      const exposure = level * power;
+      material.emissiveIntensity = intensity * exposure;
+      focus.value = reducedMotion ? 0 : 4.5 * (1 - exposure);
     },
-    present(texture, level) {
+    present(texture, level = poseMapBlend.value) {
       poseMap.value = texture;
       poseMapBlend.value = level;
     },
@@ -411,7 +433,7 @@ function createDisplayLighting(material) {
   };
 }
 
-export function createPhone(wallpaper) {
+export function createPhone(wallpaper, screenLanguage = 'vi') {
   const phone = new THREE.Group();
   phone.name = 'ArcFold';
   const frame = new THREE.MeshStandardMaterial({ color: 0xc4bfb3, roughness: 0.19, metalness: 0.86 });
@@ -438,7 +460,7 @@ export function createPhone(wallpaper) {
   const innerLight = createDisplayLighting(innerDisplay);
   const outerLight = createDisplayLighting(outerDisplay);
   let laptopTexture = paintPoseTexture('laptop', wallpaper);
-  const tentTexture = paintPoseTexture('tent');
+  let tentTexture = paintPoseTexture('tent', undefined, screenLanguage);
   innerLight.present(laptopTexture, 0);
   outerLight.present(tentTexture, 0);
 
@@ -452,7 +474,7 @@ export function createPhone(wallpaper) {
     place(spine, new THREE.BoxGeometry(0.129, 0.012, 0.14), frame, 0, y, 0);
   }
 
-  const innerGlass = makeFlexibleSurface(OPEN_WIDTH - 0.042, HEIGHT - 0.052, 0.222);
+  const innerGlass = makeFlexibleSurface(INNER_WIDTH, INNER_HEIGHT, 0.222);
   place(phone, innerGlass.geometry, innerDisplay);
 
   for (const side of [-1, 1]) {
@@ -484,13 +506,35 @@ export function createPhone(wallpaper) {
       place(half, new THREE.CircleGeometry(0.024, 28), lens, frontX, frontY, -SCREEN_Z - 0.009).rotation.y = Math.PI;
       place(half, new THREE.CircleGeometry(0.010, 16), coating, frontX + 0.006, frontY + 0.008, -SCREEN_Z - 0.0095).rotation.y = Math.PI;
 
-      for (const [y, length] of [[0.54, 0.33], [-0.37, 0.25]]) {
-        const x = -HALF_WIDTH / 2;
-        place(half, solid(0.045, length + 0.020, 0.018, 0.062, 0.009), antenna, x, y, -0.009);
-        place(half, solid(0.037, length, 0.017, 0.047, 0.009), edge, x - 0.007, y, -0.009);
-      }
+      const sideX = -HALF_WIDTH / 2;
+      const sideControl = (geometry, material, protrusion, y) => {
+        const control = place(half, geometry, material, sideX - protrusion, y, -0.003);
+        control.rotation.y = -Math.PI / 2;
+        return control;
+      };
+
+      const touchY = 0.66;
+      sideControl(solid(0.094, 0.452, 0.045, 0.018, 0.004), antenna, 0.003, touchY);
+      sideControl(solid(0.081, 0.422, 0.038, 0.026, 0.006), edge, 0.015, touchY).name = 'TouchID';
+      sideControl(solid(0.066, 0.392, 0.031, 0.008, 0.002), ceramic, 0.026, touchY).name = 'TouchIDSensor';
+
+      const actionY = -0.37;
+      const recess = outline(0.080, 0.285, 0.037);
+      recess.holes.push(outline(0.067, 0.270, 0.030));
+      sideControl(new THREE.ShapeGeometry(recess, 12), edge, 0.008, actionY).name = 'ActionButtonRim';
+      sideControl(new THREE.ShapeGeometry(outline(0.073, 0.278, 0.034), 12), trim, 0.002, actionY);
+      sideControl(solid(0.053, 0.250, 0.024, 0.005, 0.001), frame, 0.003, actionY).name = 'ActionButton';
+
       for (const x of [-0.31, -0.236, -0.162, -0.088, -0.014, 0.06]) {
         place(half, new THREE.SphereGeometry(0.018, 12, 8), trim, x, HEIGHT / 2 + 0.003, 0).scale.y = 0.25;
+      }
+      const port = place(half, solid(0.29, 0.076, 0.037, 0.012, 0.004), edge, 0, -HEIGHT / 2 - 0.002, 0);
+      port.rotation.x = Math.PI / 2;
+      port.name = 'USB-C';
+      place(half, solid(0.252, 0.055, 0.025, 0.010, 0.003), trim, 0, -HEIGHT / 2 - 0.007, 0).rotation.x = Math.PI / 2;
+      place(half, solid(0.165, 0.014, 0.006, 0.008, 0.002), antenna, 0, -HEIGHT / 2 - 0.012, 0).rotation.x = Math.PI / 2;
+      for (const x of [-0.21, 0.21]) {
+        place(half, new THREE.CircleGeometry(0.013, 20), antenna, x, -HEIGHT / 2 - 0.004, 0).rotation.x = Math.PI / 2;
       }
     } else {
       const rearZ = -DEPTH / 2;
@@ -523,9 +567,12 @@ export function createPhone(wallpaper) {
       for (const x of [0.20, 0.57]) {
         place(half, solid(0.284, 0.038, 0.019, 0.051, 0.009), edge, x, HEIGHT / 2 + 0.005, 0);
       }
-      place(half, solid(0.259, 0.049, 0.022, 0.014, 0.005), trim, 0, -HEIGHT / 2 - 0.004, 0).rotation.x = Math.PI / 2;
-      for (const x of [-0.50, -0.43, -0.36, 0.36, 0.43, 0.50]) {
-        place(half, new THREE.SphereGeometry(0.019, 12, 8), trim, x, -HEIGHT / 2 - 0.003, 0).scale.y = 0.25;
+      for (const center of [-0.58, 0.58]) {
+        for (const offset of [-0.105, -0.035, 0.035, 0.105]) {
+          const grille = place(half, new THREE.CircleGeometry(0.019, 20), trim, center + offset, -HEIGHT / 2 - 0.005, 0);
+          grille.rotation.x = Math.PI / 2;
+          grille.name = 'SpeakerGrille';
+        }
       }
     }
   }
@@ -562,5 +609,14 @@ export function createPhone(wallpaper) {
     outerLight.present(tentTexture, tent);
   }
 
-  return { phone, setFold, setWallpaper, setDisplayLevels, setPoseScreens, setScreenFault: innerLight.setFault };
+  function setLanguage(next) {
+    if (next === screenLanguage) return;
+    const previousTexture = tentTexture;
+    tentTexture = paintPoseTexture('tent', undefined, next);
+    outerLight.present(tentTexture);
+    previousTexture.dispose();
+    screenLanguage = next;
+  }
+
+  return { phone, setFold, setWallpaper, setDisplayLevels, setPoseScreens, setLanguage, setScreenFault: innerLight.setFault };
 }

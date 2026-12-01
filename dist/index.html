@@ -4,69 +4,88 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3eff6">
-  <meta name="description" content="Khám phá mẫu điện thoại gập Arc Fold bằng mô hình 3D tương tác.">
-  <title>Arc Fold — Ngắm nhìn cận cảnh</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./viewer.js"></script>
+  <meta name="description" content="Xoay, gập và xem từng chi tiết iPhone Duo trong bài review 3D." data-en-content="Rotate, fold, and get a closer look at iPhone Duo in 3D.">
+  <title data-en="iPhone Duo Review — Interactive 3D">iPhone Duo Review — Xem 3D tương tác</title>
+  <script>
+    if (!new URLSearchParams(location.search).has('pose')) {
+      location.replace('./goc-canh/' + location.search + location.hash);
+    }
+  </script>
+  <link rel="icon" type="image/png" sizes="96x96" href="./apple-icon.png">
+  <link rel="stylesheet" href="./styles.css?v=language-control">
+  <script type="module" src="./viewer.js?v=language-fade"></script>
 </head>
-<body>
+<body class="review-viewer">
   <div class="page">
     <header class="topbar">
-      <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i></span><span>Arc<span class="wordmark-fold">Fold</span></span></div>
-      <nav class="topbar-links" aria-label="Khám phá Arc Fold">
-        <a class="ar-link" href="./goc-canh/"><span>Gập và mở</span></a>
-        <a class="ar-link" id="ar-link" href="./arc-fold.usdz" type="model/vnd.usdz+zip" rel="ar" download>
+      <a class="wordmark" href="./goc-canh/" data-language-link><img class="wordmark-icon" src="./apple-icon.png" width="22" height="22" alt=""><span>iPhone Duo <span class="wordmark-fold">Review</span></span></a>
+      <nav class="topbar-links" aria-label="Điều hướng bài review" data-en-label="Review navigation">
+        <a class="ar-link" href="./goc-canh/" data-language-link><span data-en="Review">Bài review</span></a>
+        <a class="ar-link" id="ar-link" href="./arc-fold.usdz?v=upper-camera" type="model/vnd.usdz+zip" rel="ar" download>
           <img class="ar-preview" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 7.5 4.3v9.4L12 21l-7.5-4.3V7.3L12 3Zm0 9 7.5-4.7M12 12 4.5 7.3M12 12v9"/></svg>
-          <span id="ar-label">Tải mô hình AR</span>
+          <span id="ar-label" data-language-fade>Tải mô hình AR</span>
         </a>
+        <div class="language-picker" hidden>
+          <button class="language-trigger" type="button" aria-label="Ngôn ngữ" aria-haspopup="menu" aria-expanded="false" aria-controls="language-options">
+            <span class="language-flag" aria-hidden="true"></span>
+          </button>
+          <div class="language-menu" id="language-options" role="menu" aria-label="Ngôn ngữ" inert>
+            <button class="language-option" type="button" role="menuitemradio" tabindex="-1" aria-checked="true" data-language="vi" lang="vi"><span class="language-flag" aria-hidden="true"></span>Tiếng Việt</button>
+            <button class="language-option" type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-language="en" lang="en"><span class="language-flag" aria-hidden="true"></span>English</button>
+          </div>
+        </div>
       </nav>
     </header>
 
     <main>
       <div class="intro">
-        <h1>Ngắm nhìn<br class="desktop-break"> cận cảnh<span>.</span></h1>
-        <p>Khám phá từng góc nhìn của Arc Fold.<br class="desktop-break"> Xoay mô hình hoặc tự tay mở bản lề.</p>
+        <h1><span class="intro-title-text" data-en="A closer">Ngắm nhìn</span><br class="desktop-break"> <span class="intro-title-text" data-en="look">cận cảnh</span><span>.</span></h1>
+        <p data-en="Rotate iPhone Duo or open the hinge yourself.">Xoay mô hình iPhone Duo hoặc tự tay mở bản lề.</p>
       </div>
 
       <div class="viewer">
-        <figure class="stage" id="stage" aria-label="Mô hình điện thoại gập Arc Fold">
+        <figure class="stage" id="stage" aria-label="Mô hình 3D iPhone Duo" data-en-label="iPhone Duo 3D model">
           <div class="stage-orbits" aria-hidden="true"></div>
-          <div class="stage-label"><span class="stage-dot"></span><span id="stage-label">Mô hình 3D</span></div>
+          <div class="stage-label"><span class="stage-dot"></span><span id="stage-label" data-language-fade>Mô hình 3D</span></div>
           <div class="model-fallback" id="model-fallback" aria-hidden="true">
             <div class="fallback-body"><div class="fallback-half fallback-left"></div><div class="fallback-half fallback-right"></div></div>
           </div>
-          <div class="model-area" id="model-area" tabindex="0" role="group" aria-label="Xoay mô hình 3D bằng các phím mũi tên" aria-describedby="rotate-hint" hidden></div>
-          <button class="reset" type="button" id="reset" aria-label="Đặt lại góc nhìn" title="Đặt lại góc nhìn" hidden>
+          <div class="model-area" id="model-area" tabindex="0" role="group" aria-label="Xoay mô hình 3D bằng các phím mũi tên" data-en-label="Rotate the 3D model with the arrow keys" aria-describedby="rotate-hint" hidden></div>
+          <button class="reset" type="button" id="reset" aria-label="Đặt lại góc nhìn" data-en-label="Reset view" title="Đặt lại góc nhìn" data-en-title="Reset view" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 1 1 1.4 5.7M5 11V5m0 6h6"/></svg>
           </button>
-          <figcaption id="rotate-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 4 10l4 4m8-8 4 4-4 4M4 10h16m-8 6v3"/></svg><span id="stage-instruction">Kéo mô hình để xoay</span></figcaption>
+          <figcaption id="rotate-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 4 10l4 4m8-8 4 4-4 4M4 10h16m-8 6v3"/></svg><span id="stage-instruction" data-language-fade>Kéo mô hình để xoay</span></figcaption>
         </figure>
 
-        <section class="controls" aria-label="Điều khiển mô hình">
+        <section class="controls" aria-label="Điều khiển mô hình" data-en-label="Model controls">
           <div class="hinge-control">
-            <div class="hinge-header"><label for="hinge">Góc mở bản lề</label><output for="hinge" id="angle">60°</output></div>
+            <div class="hinge-header"><label for="hinge" data-en="Hinge angle">Góc mở bản lề</label><output for="hinge" id="angle">60°</output></div>
             <input type="range" id="hinge" min="0" max="180" step="1" value="60" aria-valuetext="60 độ">
             <div class="hinge-ticks" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span></div>
           </div>
 
           <div class="views">
-            <h2 id="view-title">Chế độ xem</h2>
-            <div class="view-buttons" id="view-buttons" role="group" aria-label="Tư thế điện thoại">
-              <button type="button" data-pose="fold" aria-pressed="true">Thiết kế gập</button>
-              <button type="button" data-pose="landscape" aria-pressed="false">Ngang</button>
-              <button type="button" data-pose="portrait" aria-pressed="false">Dọc</button>
-              <button type="button" data-pose="closed" aria-pressed="false">Đóng</button>
-              <button type="button" data-pose="rightAngle" aria-pressed="false">Đặt vuông góc</button>
-              <button type="button" data-pose="tent" aria-pressed="false">Đứng</button>
-              <button type="button" data-pose="detail" aria-pressed="false">Chi tiết khung</button>
+            <h2 id="view-title" data-en="Views">Chế độ xem</h2>
+            <div class="view-buttons" id="view-buttons" role="group" aria-label="Tư thế điện thoại" data-en-label="Phone poses">
+              <button type="button" data-pose="fold" aria-pressed="true" data-en="Folding design">Thiết kế gập</button>
+              <button type="button" data-pose="landscape" aria-pressed="false" data-en="Landscape">Ngang</button>
+              <button type="button" data-pose="portrait" aria-pressed="false" data-en="Portrait">Dọc</button>
+              <button type="button" data-pose="closed" aria-pressed="false" data-en="Folded">Đóng</button>
+              <button type="button" data-pose="rightAngle" aria-pressed="false" data-en="Right angle">Đặt vuông góc</button>
+              <button type="button" data-pose="tent" aria-pressed="false" data-en="Stand">Đứng</button>
+              <button type="button" data-pose="detail" data-poster="1" aria-pressed="false" data-en="Hinge">Khung bản lề</button>
+              <button type="button" data-pose="frontCamera" data-poster="3" aria-pressed="false" data-en="Hidden camera">Camera ẩn</button>
+              <button type="button" data-pose="rearCamera" data-poster="9" aria-pressed="false" data-en="Rear camera">Camera sau</button>
+              <button type="button" data-pose="side" data-poster="7" aria-pressed="false" data-en="Side">Cạnh máy</button>
+              <button type="button" data-pose="bottom" data-poster="8" aria-pressed="false" data-en="Bottom edge">Cạnh dưới</button>
             </div>
-            <p class="view-description" id="view-description" aria-live="polite">Kéo sang phải để mở nửa màn hình bên trái. Kéo sang trái để gập máy lại.</p>
+            <p class="view-description" id="view-description" aria-live="polite" data-language-fade>Kéo sang phải để mở nửa màn hình bên trái. Kéo sang trái để gập máy lại.</p>
           </div>
         </section>
       </div>
     </main>
   </div>
-  <noscript><p class="no-script">Bật JavaScript để xoay mô hình và điều chỉnh bản lề.</p></noscript>
+  <noscript><p class="no-script">Bật JavaScript để xoay mô hình và điều chỉnh bản lề. <span lang="en">Enable JavaScript to rotate and fold the model.</span></p></noscript>
 </body>
 </html>

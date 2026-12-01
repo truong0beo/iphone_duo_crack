@@ -4,89 +4,253 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Cuộn để xem Arc Fold mở, xoay và gập lại qua từng tư thế.">
-  <title>Arc Fold — Gập và mở</title>
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="./story.css">
-  <script type="module" src="./story.js"></script>
+  <meta name="description" content="Review châm biếm iPhone Duo, so sánh với iPhone 18 Pro Max qua từng góc máy 3D." data-en-content="A satirical iPhone Duo review with 3D views and iPhone 18 Pro Max comparisons.">
+  <title>iPhone Duo Review</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="../apple-icon.png">
+  <link rel="stylesheet" href="../styles.css?v=language-control">
+  <link rel="stylesheet" href="./story.css?v=compact-credit">
+  <script type="module" src="./story.js?v=language-fade"></script>
 </head>
 <body class="story-page">
   <main id="top">
     <div class="story" id="story">
-      <div class="story-stage" id="story-stage" data-scene="0">
+      <div class="story-stage" id="story-stage" data-scene="0" data-pose="fold">
         <div class="story-backdrop" aria-hidden="true"></div>
         <figure class="story-visual" id="story-visual" aria-hidden="true"><div class="story-poster"></div></figure>
 
         <header class="story-header">
-          <a class="wordmark" href="#thiet-ke-gap"><span class="mark" aria-hidden="true"><i></i><i></i></span><span>Arc<span class="wordmark-fold">Fold</span></span></a>
+          <a class="wordmark" href="#thiet-ke-gap"><img class="wordmark-icon" src="../apple-icon.png" width="22" height="22" alt=""><span>iPhone Duo <span class="wordmark-fold">Review</span></span></a>
+          <div class="story-header-actions">
+            <a class="story-source-link" href="#nguon" data-en="Sources">Nguồn</a>
+            <div class="language-picker" hidden>
+              <button class="language-trigger" type="button" aria-label="Ngôn ngữ" aria-haspopup="menu" aria-expanded="false" aria-controls="language-options">
+                <span class="language-flag" aria-hidden="true"></span>
+              </button>
+              <div class="language-menu" id="language-options" role="menu" aria-label="Ngôn ngữ" inert>
+                <button class="language-option" type="button" role="menuitemradio" tabindex="-1" aria-checked="true" data-language="vi" lang="vi"><span class="language-flag" aria-hidden="true"></span>Tiếng Việt</button>
+                <button class="language-option" type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-language="en" lang="en"><span class="language-flag" aria-hidden="true"></span>English</button>
+              </div>
+            </div>
+          </div>
         </header>
 
-        <nav class="story-navigation" aria-label="Chọn tư thế">
-          <ol class="preset-links" aria-label="Tư thế điện thoại">
-            <li><a href="#thiet-ke-gap" aria-current="location">Gập</a></li>
-            <li><a href="#man-hinh">Ngang</a></li>
-            <li><a href="#doc">Dọc</a></li>
-            <li><a href="#dat-vuong-goc">Đặt vuông góc</a></li>
-            <li><a href="#dung">Đứng</a></li>
-            <li><a href="#dong">Đóng</a></li>
-            <li><a href="#mo-lai">Ngang (mở lại)</a></li>
+        <nav class="story-navigation" aria-label="Chọn góc review" data-en-label="Review sections">
+          <ol class="preset-links" aria-label="Góc máy và tiêu chí so sánh" data-en-label="Phone angles and comparison categories">
+            <li><a href="#thiet-ke-gap" aria-current="location" data-en="Folding">Gập</a></li>
+            <li><a href="#khung-ban-le" data-en="Hinge">Khung bản lề</a></li>
+            <li><a href="#man-hinh" data-en="Landscape">Mở ngang</a></li>
+            <li><a href="#camera-truoc" data-en="Hidden camera">Camera ẩn</a></li>
+            <li><a href="#doc" data-en="Portrait">Dọc</a></li>
+            <li><a href="#dat-vuong-goc" data-en="Chip · 90°">Vi xử lý · 90°</a></li>
+            <li><a href="#dung" data-en="Stand">Đứng</a></li>
+            <li><a href="#canh-may" data-en="Side">Cạnh máy</a></li>
+            <li><a href="#canh-duoi" data-en="Bottom edge">Cạnh dưới</a></li>
+            <li><a href="#camera-sau" data-en="Rear camera">Camera sau</a></li>
+            <li><a href="#dong" data-en="Folded · Price">Đóng · Giá</a></li>
+            <li><a href="#mo-lai" data-en="Overview">Tổng quan</a></li>
           </ol>
-          <a class="viewer-link" id="interactive-view" href="../?pose=fold">Xem 3D tương tác</a>
+          <a class="viewer-link" id="interactive-view" data-language-link href="../?pose=fold" data-en="Open interactive 3D">Xem 3D tương tác</a>
         </nav>
       </div>
 
       <div class="story-chapters" id="story-chapters">
         <section class="chapter" id="thiet-ke-gap" data-pose="fold" aria-labelledby="intro-title">
           <div class="chapter-copy">
-            <h1 id="intro-title">Gập và mở.</h1>
-            <p>Cuộn để theo dõi Arc Fold mở, xoay và gập lại.</p>
-            <a class="chapter-start" href="#man-hinh">Bắt đầu mở máy</a>
+            <h1 id="intro-title">iPhone Duo <span>Review.</span></h1>
+            <p class="review-standfirst" data-en="Two hands to unfold it. All your courage to open your banking app.">Mở máy bằng hai tay. Mở app ngân hàng bằng cả nghị lực.</p>
+            <p data-en="Scroll to see iPhone Duo from every angle and compare it with iPhone 18 Pro Max.">Cuộn để soi từng góc iPhone Duo và đối chiếu với iPhone 18 Pro Max.</p>
+            <a class="chapter-start" href="#khung-ban-le"><span data-en="Start with the hinge">Bắt đầu từ bản lề</span> <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+
+        <section class="chapter" id="khung-ban-le" data-pose="detail" aria-labelledby="frame-title">
+          <div class="chapter-copy">
+            <h2 id="frame-title" data-en="Hinge">Khung bản lề</h2>
+            <dl class="comparison" aria-label="Thiết kế, chất liệu và cân nặng" data-en-label="Design, materials, and weight">
+              <div><dt>iPhone Duo</dt><dd><strong>254 g</strong><span data-en="Book-style fold with Grade 5 titanium. 11.3 mm folded, 5.2 mm unfolded.">Gập dạng sách, titan Cấp 5. Dày 11,3 mm khi đóng, 5,2 mm khi mở.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong><mark>249 g</mark></strong><span data-en="Aluminum unibody, 8.75 mm thick.">Nhôm nguyên khối, dày 8,75 mm.</span></dd></div>
+            </dl>
           </div>
         </section>
 
         <section class="chapter" id="man-hinh" data-pose="landscape" aria-labelledby="display-title">
           <div class="chapter-copy">
-            <h2 id="display-title">Ngang</h2>
-            <p>Hai nửa thân mở phẳng để lộ màn hình trong theo chiều ngang.</p>
+            <h2 id="display-title" data-en="Landscape display">Màn hình mở ngang</h2>
+            <dl class="comparison" aria-label="So sánh màn hình" data-en-label="Display comparison">
+              <div><dt>iPhone Duo</dt><dd><strong><mark data-en="7.6″ unfolded">7,6″ mở</mark> / <span data-en="5.4″ folded">5,4″ đóng</span></strong><span data-en="120 Hz OLED. Nano-texture on the inner display.">OLED 120 Hz. Màn hình trong có bề mặt nano-texture.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong data-en="6.9″">6,9″</strong><span data-en="Single 120 Hz OLED display.">Một màn hình OLED 120 Hz.</span></dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="chapter" id="camera-truoc" data-pose="frontCamera" aria-labelledby="front-title">
+          <div class="chapter-copy">
+            <h2 id="front-title" data-en="Hidden camera">Camera ẩn</h2>
+            <dl class="comparison" aria-label="So sánh camera trước" data-en-label="Front camera comparison">
+              <div><dt>iPhone Duo</dt><dd><strong data-en="Under-display FaceTime camera">FaceTime dưới màn hình</strong><span data-en="1080p on the inside. 12 MP Center Stage camera on the outside.">Camera trong quay 1080p. Camera ngoài 12 MP Center Stage.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong><mark>18 MP</mark> Center Stage</strong><span data-en="Front camera records in 4K Dolby Vision.">Camera trước quay được 4K Dolby Vision.</span></dd></div>
+            </dl>
           </div>
         </section>
 
         <section class="chapter" id="doc" data-pose="portrait" aria-labelledby="portrait-title">
           <div class="chapter-copy">
-            <h2 id="portrait-title">Dọc</h2>
-            <p>Màn hình trong mở phẳng và xoay dọc, với đường gập chạy ngang ở giữa.</p>
+            <h2 id="portrait-title" data-en="Portrait view">Mở dọc</h2>
+            <p data-en="Rotate to portrait for a long read. The crease doubles as a bookmark.">Xoay dọc để đọc bài dài. Nếp gập nằm ngang, đánh dấu hộ chỗ bạn đang đọc.</p>
           </div>
         </section>
 
-        <section class="chapter" id="dat-vuong-goc" data-pose="rightAngle" aria-labelledby="right-angle-title">
+        <section class="chapter" id="dat-vuong-goc" data-pose="rightAngle" aria-labelledby="chip-title">
           <div class="chapter-copy">
-            <h2 id="right-angle-title">Đặt vuông góc</h2>
-            <p>Nửa trên dựng 90° để hiển thị video. Nửa dưới nằm ngang với các nút điều khiển phát.</p>
+            <h2 id="chip-title" data-en="Processor">Vi xử lý</h2>
+            <dl class="comparison" aria-label="So sánh vi xử lý" data-en-label="Processor comparison">
+              <div><dt>iPhone Duo</dt><dd><strong>A20 Pro</strong><span data-en="6-core CPU, 7-core GPU, 16-core Neural Engine.">CPU 6 lõi, GPU 7 lõi, Neural Engine 16 lõi.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong>A20 Pro</strong><span data-en="6-core CPU, 7-core GPU, 16-core Neural Engine.">CPU 6 lõi, GPU 7 lõi, Neural Engine 16 lõi.</span></dd></div>
+            </dl>
           </div>
         </section>
 
         <section class="chapter" id="dung" data-pose="tent" aria-labelledby="tent-title">
           <div class="chapter-copy">
-            <h2 id="tent-title">Đứng</h2>
-            <p>Máy tựa trên hai cạnh thành hình chữ A. Màn hình ngoài hiển thị đồng hồ và lịch.</p>
+            <h2 id="tent-title" data-en="Stand mode">Dựng đứng</h2>
+            <p data-en="Prop it up as a bedside clock. Hitting Snooze is still free.">Dựng chữ A là có đồng hồ đầu giường. Báo thức reo, bấm ngủ thêm vẫn miễn phí.</p>
+            <dl class="comparison" aria-label="So sánh phụ kiện và SIM" data-en-label="Accessories and SIM comparison">
+              <div><dt>iPhone Duo</dt><dd><strong>Apple Pencil (USB‑C)</strong><span data-en="Supports dual eSIM with no physical SIM slot.">Hỗ trợ hai eSIM, không có khe SIM vật lý.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong data-en="Nano‑SIM and eSIM">Nano‑SIM và eSIM</strong><span data-en="Also supports dual eSIM in Vietnam.">Cũng hỗ trợ hai eSIM tại Việt Nam.</span></dd></div>
+            </dl>
           </div>
         </section>
 
-        <section class="chapter" id="dong" data-pose="closed" aria-labelledby="closed-title">
+        <section class="chapter" id="canh-may" data-pose="side" aria-labelledby="security-title">
           <div class="chapter-copy">
-            <h2 id="closed-title">Đóng</h2>
-            <p>Hai nửa gập sát vào nhau và màn hình ngoài sáng lên.</p>
+            <h2 id="security-title" data-en="Security">Bảo mật</h2>
+            <dl class="comparison" aria-label="So sánh sinh trắc học" data-en-label="Biometric security comparison">
+              <div><dt>iPhone Duo</dt><dd><strong>Touch ID</strong><span data-en="Fingerprint sensor in the side button.">Cảm biến vân tay nằm ở nút sườn.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong><mark>Face ID</mark></strong><span><span data-en="Facial recognition with">Nhận diện khuôn mặt bằng</span> <mark>TrueDepth</mark>.</span></dd></div>
+            </dl>
           </div>
         </section>
 
-        <section class="chapter" id="mo-lai" data-pose="landscape" aria-labelledby="reopen-title">
+        <section class="chapter" id="canh-duoi" data-pose="bottom" aria-labelledby="battery-title">
           <div class="chapter-copy">
-            <h2 id="reopen-title">Mở lại theo chiều ngang</h2>
-            <p>Từ trạng thái đóng, hai nửa mở phẳng trở lại ở góc 180°.</p>
+            <h2 id="battery-title" data-en="Battery &amp; charging">Pin &amp; sạc</h2>
+            <dl class="comparison" aria-label="So sánh thời lượng xem video và sạc dây" data-en-label="Video playback and wired charging comparison">
+              <div><dt>iPhone Duo</dt><dd><strong><mark data-en="44 hours on outer display">44 giờ ngoài</mark> / <span data-en="31 hours on inner display">31 giờ trong</span></strong><span data-en="Dual batteries. Wired charging to 50% in about 20 minutes.">Pin kép. Sạc dây lên 50% khoảng 20 phút.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong data-en="43 hours">43 giờ</strong><span><span data-en="Wired charging to 50% in about">Sạc dây lên 50% khoảng</span> <mark data-en="15 minutes">15 phút</mark>.</span></dd></div>
+            </dl>
+            <p class="comparison-note" data-en="Maximum video playback per Apple. Fast charging requires a compatible 60 W or higher charger.">Thời lượng xem video tối đa theo Apple. Sạc nhanh cần củ sạc tương thích từ 60 W.</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="camera-sau" data-pose="rearCamera" aria-labelledby="rear-title">
+          <div class="chapter-copy">
+            <h2 id="rear-title" data-en="Rear camera">Camera sau</h2>
+            <dl class="comparison" aria-label="So sánh camera sau" data-en-label="Rear camera comparison">
+              <div><dt>iPhone Duo</dt><dd><strong data-en="Two 48 MP cameras">2 camera 48 MP</strong><span data-en="Wide and Ultra Wide cameras, with 2× optical-quality zoom.">Góc rộng và siêu rộng, 2× chất lượng quang học.</span></dd></div>
+              <div><dt>iPhone 18 Pro Max</dt><dd><strong><mark data-en="Three cameras">3 camera</mark> 48 MP</strong><span><span data-en="ƒ/1.48–ƒ/4.0 main camera. 4× telephoto, with">Camera chính ƒ/1,48–ƒ/4,0. Tele 4×, hỗ trợ</span> <mark>8×</mark> <span data-en="optical-quality zoom.">chất lượng quang học.</span></span></dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="chapter" id="dong" data-pose="closed" aria-labelledby="price-title">
+          <div class="chapter-copy">
+            <h2 id="price-title" data-en="Price at a glance">Giá khi đóng máy</h2>
+            <dl class="comparison" aria-label="Giá tham khảo bản 256 GB tại Apple Việt Nam" data-en-label="Reference prices for 256 GB models at Apple Vietnam">
+              <div><dt>iPhone Duo · 256 GB</dt><dd><strong data-en="₫64,999,000">64.999.000 ₫</strong></dd></div>
+              <div><dt>iPhone 18 Pro Max · 256 GB</dt><dd><strong><mark data-en="₫41,999,000">41.999.000 ₫</mark></strong></dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="chapter overview-chapter" id="mo-lai" data-pose="landscape" aria-labelledby="overview-title">
+          <div class="overview-scene">
+            <div class="chapter-copy">
+              <h2 id="overview-title" data-en="Overview">Tổng quan</h2>
+            </div>
+          </div>
+          <div class="overview-specs">
+            <table class="overview-table" aria-describedby="overview-note">
+              <caption data-en="Specs comparison">So sánh thông số</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-en="Category">Tiêu chí</th>
+                  <th scope="col">iPhone Duo</th>
+                  <th scope="col">iPhone 18 Pro Max</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-en="Design">Thiết kế</th>
+                  <td data-en="Book-style fold, Grade 5 titanium. 11.3 mm folded, 5.2 mm unfolded. Weighs 254 g.">Gập dạng sách, khung titan Cấp 5. Dày 11,3 mm khi đóng, 5,2 mm khi mở. Nặng 254 g.</td>
+                  <td><span data-en="Aluminum unibody, 8.75 mm thick. Weighs">Nhôm nguyên khối, dày 8,75 mm. Nặng</span> <mark>249 g</mark>.</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Display">Màn hình</th>
+                  <td><mark data-en="7.6″ unfolded">7,6″ khi mở</mark>, <span data-en="5.4″ folded. 120 Hz OLED, with nano-texture on the inner display.">5,4″ khi đóng. OLED 120 Hz, màn trong có bề mặt nano-texture.</span></td>
+                  <td data-en="6.9″ OLED, 120 Hz.">OLED 6,9″, 120 Hz.</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Processor">Vi xử lý</th>
+                  <td data-en="A20 Pro, 6-core CPU, 7-core GPU, 16-core Neural Engine.">A20 Pro, CPU 6 lõi, GPU 7 lõi, Neural Engine 16 lõi.</td>
+                  <td data-en="A20 Pro, 6-core CPU, 7-core GPU, 16-core Neural Engine.">A20 Pro, CPU 6 lõi, GPU 7 lõi, Neural Engine 16 lõi.</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Rear camera">Camera sau</th>
+                  <td data-en="Two 48 MP cameras, Wide and Ultra Wide. 2× optical-quality zoom.">2 camera 48 MP, góc rộng và siêu rộng. Zoom 2× chất lượng quang học.</td>
+                  <td><mark data-en="Three cameras">3 camera</mark> <span data-en="at 48 MP each. ƒ/1.48–ƒ/4.0 main camera and 4× telephoto. Supports">48 MP, camera chính ƒ/1,48–ƒ/4,0 và tele 4×. Hỗ trợ zoom</span> <mark>8×</mark> <span data-en="optical-quality zoom.">chất lượng quang học.</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Front camera">Camera trước</th>
+                  <td data-en="12 MP Center Stage outside. Under-display FaceTime camera inside, recording at 1080p.">Camera ngoài 12 MP Center Stage. Camera FaceTime ẩn dưới màn trong, quay 1080p.</td>
+                  <td><mark>18 MP</mark> <span data-en="Center Stage, records in 4K Dolby Vision.">Center Stage, quay 4K Dolby Vision.</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Security">Bảo mật</th>
+                  <td data-en="Touch ID in the side button.">Touch ID ở nút sườn.</td>
+                  <td><mark data-en="Face ID with TrueDepth">Face ID với TrueDepth</mark>.</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Video playback">Pin khi xem video</th>
+                  <td><span data-en="Dual batteries. Up to">Pin kép. Tối đa</span> <mark data-en="44 hours on outer display">44 giờ với màn ngoài</mark> <span data-en="or 31 hours on the inner display.">hoặc 31 giờ với màn trong.</span></td>
+                  <td data-en="Up to 43 hours.">Tối đa 43 giờ.</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Wired charging">Sạc dây</th>
+                  <td data-en="Up to 50% in about 20 minutes.">Lên 50% trong khoảng 20 phút.</td>
+                  <td><span data-en="Up to 50% in about">Lên 50% trong khoảng</span> <mark data-en="15 minutes">15&nbsp;phút</mark>.</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="Accessories and SIM">Phụ kiện và SIM</th>
+                  <td data-en="Supports Apple Pencil (USB‑C) and dual eSIM.">Hỗ trợ Apple Pencil (USB‑C) và hai eSIM.</td>
+                  <td data-en="Nano‑SIM and eSIM or dual eSIM in Vietnam.">Nano‑SIM và eSIM hoặc hai eSIM tại Việt Nam.</td>
+                </tr>
+                <tr>
+                  <th scope="row" data-en="256 GB price">Giá bản 256 GB</th>
+                  <td data-en="₫64,999,000">64.999.000 ₫</td>
+                  <td><mark data-en="₫41,999,000">41.999.000 ₫</mark></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="overview-note" id="overview-note" data-en="Battery life and charging times are from Apple. Fast charging requires a compatible 60 W or higher charger. Prices from Apple Vietnam, December 1, 2026.">Thời lượng pin và thời gian sạc theo Apple, dùng củ sạc tương thích từ 60 W khi sạc nhanh. Giá tham khảo tại Apple Việt Nam ngày 1/12/2026.</p>
           </div>
         </section>
       </div>
     </div>
+
+    <footer class="review-sources" id="nguon" tabindex="-1" aria-labelledby="sources-title">
+      <h2 id="sources-title" data-en="Sources">Nguồn đối chiếu</h2>
+      <ul>
+        <li><a href="https://www.apple.com/vn/iphone-duo/specs/" data-en="iPhone Duo specs">Thông số iPhone Duo</a></li>
+        <li><a href="https://www.apple.com/vn/iphone-18-pro/specs/" data-en="iPhone 18 Pro Max specs">Thông số iPhone 18 Pro Max</a></li>
+        <li><a href="https://www.apple.com/vn/shop/buy-iphone/iphone-duo" data-en="iPhone Duo pricing">Giá iPhone Duo</a></li>
+        <li><a href="https://www.apple.com/vn/shop/buy-iphone/iphone-18-pro" data-en="iPhone 18 Pro Max pricing">Giá iPhone 18 Pro Max</a></li>
+      </ul>
+      <a href="#thiet-ke-gap" data-en="Back to top">Về đầu bài</a>
+      <div class="review-credit">
+        <p data-en="This review reflects a personal perspective and draws on public sources. It is not intended to disparage any individual or organization.">Bài đánh giá phản ánh góc nhìn cá nhân và tham khảo các nguồn công khai. Nội dung không nhằm hạ thấp bất kỳ cá nhân hay tổ chức nào.</p>
+        <small>© truong0beo</small>
+      </div>
+    </footer>
   </main>
 </body>
 </html>

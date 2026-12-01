@@ -1,12 +1,9 @@
-# Arc Fold
+# iPhone Duo Review
 
-Trang trình diễn mô hình điện thoại gập có thể xoay, chuyển tư thế và điều khiển bản lề.
-
-Chạy lệnh sau từ thư mục này rồi mở http://localhost:8000:
+Bài review châm biếm tương tác bằng mô hình 3D, đối chiếu iPhone Duo với iPhone 18 Pro Max. Chạy từ thư mục dự án:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Trang dùng HTML, CSS và JavaScript. `dist/model.js` dựng mô hình, còn `dist/viewer.js` điều khiển tương tác. Tệp `dist/arc-fold.usdz` chứa mô hình dùng cho Quick Look trên thiết bị tương thích.
-# iphone_duo_crack
+Mở [bài review](http://127.0.0.1:8000/) hoặc [trình xem 3D](http://127.0.0.1:8000/?pose=fold). Mã nguồn dùng HTML, CSS và Three.js. Bản tải AR nằm ở `dist/arc-fold.usdz`.
