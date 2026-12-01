@@ -13,6 +13,7 @@ const sourcesLink = document.querySelector('.story-source-link');
 const sources = document.querySelector(sourcesLink.hash);
 const interactive = document.querySelector('#interactive-view');
 const interactiveUrl = new URL(interactive.href);
+const simulationNote = document.querySelector('#simulation-note');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const { clamp, lerp, smoothstep, degToRad } = THREE.MathUtils;
 
@@ -329,6 +330,15 @@ function updateStory(time) {
     active = step;
   }
   viewer?.render(views[index], views[next], t, breath, screenDamaged, openingPower, yawOffset);
+
+  if (finale !== 'revealed' || actualY < stopPositions[last] - 1) {
+    simulationNote.hidden = true;
+  } else if (simulationNote.hidden) {
+    // Let the fully open frame with the fault paint before showing the note.
+    requestAnimationFrame(() => {
+      if (finale === 'revealed' && scrollY >= stopPositions[last] - 1) simulationNote.hidden = false;
+    });
+  }
 
   for (let chapter = 0; chapter < copies.length; chapter += 1) {
     const visibility = reduced ? Number(override === null || chapter === step)

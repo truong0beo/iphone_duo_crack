@@ -12,17 +12,8 @@ const slider = document.querySelector('#hinge');
 const description = document.querySelector('#view-description');
 const buttons = [...document.querySelectorAll('[data-pose]')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const arLink = document.querySelector('#ar-link');
-const arSupported = arLink.relList.supports?.('ar');
-const arLabel = document.querySelector('#ar-label');
 const stageLabel = document.querySelector('#stage-label');
 const stageInstruction = document.querySelector('#stage-instruction');
-
-if (arSupported) {
-  arLink.removeAttribute('download');
-} else {
-  arLink.removeAttribute('rel');
-}
 
 let activePose = 'fold';
 let drag = null;
@@ -58,9 +49,6 @@ function describeAngle(degrees) {
 }
 
 function updateViewerLanguage() {
-  arLabel.textContent = arSupported
-    ? localize('Xem trong không gian', 'View in your space')
-    : localize('Tải mô hình AR', 'Download AR model');
   stageLabel.textContent = modelArea.hidden
     ? localize('Xem thiết kế', 'Design preview')
     : localize('Mô hình 3D', '3D model');

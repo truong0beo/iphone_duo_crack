@@ -5,27 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3eff6">
   <meta name="description" content="Xoay, gập và xem từng chi tiết iPhone Duo trong bài review 3D." data-en-content="Rotate, fold, and get a closer look at iPhone Duo in 3D.">
-  <title data-en="iPhone Duo Review — Interactive 3D">iPhone Duo Review — Xem 3D tương tác</title>
+  <title data-en="iPhone Duo in 3D | A User’s Take">Xem 3D iPhone Duo | Góc nhìn người dùng</title>
   <script>
     if (!new URLSearchParams(location.search).has('pose')) {
       location.replace('./goc-canh/' + location.search + location.hash);
     }
   </script>
-  <link rel="icon" type="image/png" sizes="96x96" href="./apple-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=language-control">
-  <script type="module" src="./viewer.js?v=language-fade"></script>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./apple-core.svg">
+  <link rel="stylesheet" href="./styles.css?v=review-brand">
+  <script type="module" src="./viewer.js?v=viewer-entry"></script>
 </head>
 <body class="review-viewer">
   <div class="page">
     <header class="topbar">
-      <a class="wordmark" href="./goc-canh/" data-language-link><img class="wordmark-icon" src="./apple-icon.png" width="22" height="22" alt=""><span>iPhone Duo <span class="wordmark-fold">Review</span></span></a>
+      <a class="wordmark" href="./goc-canh/" data-language-link><img class="wordmark-icon" src="./apple-core.svg" width="22" height="22" alt=""><span data-en="A User’s Take">Góc nhìn người dùng</span></a>
       <nav class="topbar-links" aria-label="Điều hướng bài review" data-en-label="Review navigation">
-        <a class="ar-link" href="./goc-canh/" data-language-link><span data-en="Review">Bài review</span></a>
-        <a class="ar-link" id="ar-link" href="./arc-fold.usdz?v=upper-camera" type="model/vnd.usdz+zip" rel="ar" download>
-          <img class="ar-preview" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 7.5 4.3v9.4L12 21l-7.5-4.3V7.3L12 3Zm0 9 7.5-4.7M12 12 4.5 7.3M12 12v9"/></svg>
-          <span id="ar-label" data-language-fade>Tải mô hình AR</span>
-        </a>
+        <a class="review-return" href="./goc-canh/" data-language-link data-en="Back to review">Về bài review</a>
         <div class="language-picker" hidden>
           <button class="language-trigger" type="button" aria-label="Ngôn ngữ" aria-haspopup="menu" aria-expanded="false" aria-controls="language-options">
             <span class="language-flag" aria-hidden="true"></span>

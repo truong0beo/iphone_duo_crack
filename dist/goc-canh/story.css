@@ -8,7 +8,7 @@
   --link: #0066cc;
   --inset: clamp(1.25rem, 6vw, 7rem);
   --header: 4.125rem;
-  --nav: 6.375rem;
+  --nav: 7.25rem;
 }
 .story-page ::selection { background: #dcecff; color: var(--ink); }
 .story-page :focus-visible { outline-color: var(--link); }
@@ -117,7 +117,7 @@ html[lang="en"] .story-stage[data-visual="unavailable"][data-pose="tent"][data-s
 }
 .story-source-link:hover { color: var(--ink); text-decoration: underline; }
 .chapter-start:hover { text-decoration-color: var(--ink); }
-.story-navigation { bottom: 0; height: var(--nav); }
+.story-navigation { bottom: 0; height: var(--nav); display: grid; align-content: start; }
 .story-navigation ol {
   display: flex;
   width: fit-content;
@@ -152,12 +152,20 @@ html[lang="en"] .story-stage[data-visual="unavailable"][data-pose="tent"][data-s
   background-color: var(--accent);
 }
 .story-navigation .viewer-link {
-  width: fit-content;
+  justify-self: end;
+  align-self: start;
+  margin-top: .2rem;
+  padding-inline: .9rem;
+  border-radius: 999px;
+  background: #edf4ff;
   color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: .3rem;
 }
-.story-navigation .viewer-link:hover { color: var(--ink); }
+.story-navigation .viewer-link:hover { background: #e0edff; }
+@media (min-width: 1120px) {
+  .story-page { --nav: 6.375rem; }
+  .story-navigation { grid-template-columns: minmax(0, 1fr) auto; column-gap: .875rem; }
+  .story-navigation ol { column-gap: clamp(.7rem, 1.3vw, 1.45rem); }
+}
 .story-chapters { z-index: 2; pointer-events: none; }
 .chapter, .overview-scene {
   display: grid;
@@ -185,7 +193,7 @@ html[lang="en"] .story-stage[data-visual="unavailable"][data-pose="tent"][data-s
   line-height: 1.5;
   text-wrap: pretty;
 }
-.chapter .review-standfirst { color: var(--ink); font-weight: 650; }
+.chapter .review-byline, .chapter .simulation-note { margin-top: .5rem; font-size: .875rem; }
 .comparison {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -277,6 +285,7 @@ html[lang="en"] .story-stage[data-visual="unavailable"][data-pose="tent"][data-s
     inset-inline-start: var(--overview-split);
     bottom: 1rem;
     height: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
   .story-stage[data-overview] .preset-links {
     width: 100%;
@@ -284,7 +293,7 @@ html[lang="en"] .story-stage[data-visual="unavailable"][data-pose="tent"][data-s
     gap: 0 1rem;
     overflow: visible;
   }
-  .story-stage[data-overview] .story-navigation a {
+  .story-stage[data-overview] .preset-links a {
     min-height: 2.5rem;
   }
   .overview-chapter {
