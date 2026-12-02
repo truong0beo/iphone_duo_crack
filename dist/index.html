@@ -3,24 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3eff6">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <script src="./theme.js"></script>
   <meta name="description" content="Xoay, gập và xem từng chi tiết iPhone Duo trong bài review 3D." data-en-content="Rotate, fold, and get a closer look at iPhone Duo in 3D.">
   <title data-en="iPhone Duo in 3D | A User’s Take">Xem 3D iPhone Duo | Góc nhìn người dùng</title>
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="Góc nhìn người dùng">
+  <meta property="og:title" content="iPhone Duo Review">
+  <meta property="og:description" content="So sánh iPhone Duo với iPhone 18 Pro Max và khám phá thiết kế gập qua mô hình 3D tương tác.">
+  <meta property="og:url" content="https://iphone-duolingo.vercel.app/review">
+  <meta property="og:image" content="https://iphone-duolingo.vercel.app/review-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ảnh bìa iPhone Duo Review với mô hình iPhone Duo mở rộng và gập một phần.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="iPhone Duo Review">
+  <meta name="twitter:description" content="So sánh iPhone Duo với iPhone 18 Pro Max và khám phá thiết kế gập qua mô hình 3D tương tác.">
+  <meta name="twitter:image" content="https://iphone-duolingo.vercel.app/review-preview.jpg">
+  <meta name="twitter:image:alt" content="Ảnh bìa iPhone Duo Review với mô hình iPhone Duo mở rộng và gập một phần.">
   <script>
     if (!new URLSearchParams(location.search).has('pose')) {
-      location.replace('./goc-canh/' + location.search + location.hash);
+      location.replace('./review/' + location.search + location.hash);
     }
   </script>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./apple-core.svg">
-  <link rel="stylesheet" href="./styles.css?v=review-brand">
+  <link rel="stylesheet" href="./styles.css?v=site-theme">
   <script type="module" src="./viewer.js?v=viewer-entry"></script>
 </head>
 <body class="review-viewer">
   <div class="page">
     <header class="topbar">
-      <a class="wordmark" href="./goc-canh/" data-language-link><img class="wordmark-icon" src="./apple-core.svg" width="22" height="22" alt=""><span data-en="A User’s Take">Góc nhìn người dùng</span></a>
+      <a class="wordmark" href="./review/" data-language-link><img class="wordmark-icon" src="./apple-core.svg" width="22" height="22" alt=""><span data-en="A User’s Take">Góc nhìn người dùng</span></a>
       <nav class="topbar-links" aria-label="Điều hướng bài review" data-en-label="Review navigation">
-        <a class="review-return" href="./goc-canh/" data-language-link data-en="Back to review">Về bài review</a>
+        <a class="review-return" href="./review/" data-language-link data-en="Back to review">Về bài review</a>
+        <button class="theme-toggle" type="button" aria-label="Chế độ tối" data-en-label="Dark mode" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="theme-moon" d="M20.8 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/>
+            <g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+          </svg>
+        </button>
         <div class="language-picker" hidden>
           <button class="language-trigger" type="button" aria-label="Ngôn ngữ" aria-haspopup="menu" aria-expanded="false" aria-controls="language-options">
             <span class="language-flag" aria-hidden="true"></span>

@@ -13,7 +13,6 @@ const sourcesLink = document.querySelector('.story-source-link');
 const sources = document.querySelector(sourcesLink.hash);
 const interactive = document.querySelector('#interactive-view');
 const interactiveUrl = new URL(interactive.href);
-const simulationNote = document.querySelector('#simulation-note');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const { clamp, lerp, smoothstep, degToRad } = THREE.MathUtils;
 
@@ -164,6 +163,7 @@ function makeViewer() {
 const stopPositions = [];
 const lastStep = views.length - 1;
 const closedStep = lastStep - 1;
+const lastPosterFrame = 11;
 const finaleHash = `#${chapters[lastStep].id}`;
 const jamProgress = 30 / 180;
 const jamViewYaw = 0.72;
@@ -185,6 +185,7 @@ let jammedAt = 0;
 let openingAt = null;
 let lastWheelAt = -Infinity;
 let wheelStartedAt = -Infinity;
+let steppedWheelGesture = -1;
 let swipe = null;
 let vibrationPending = false;
 
@@ -279,6 +280,13 @@ function measure() {
   requestFrame();
 }
 
+function advanceChapter() {
+  const next = stopPositions.findIndex((top, index) => index <= closedStep && top > scrollY + 2);
+  if (next === -1) return false;
+  window.scrollTo({ top: stopPositions[next], behavior: motion.matches ? 'instant' : 'smooth' });
+  return true;
+}
+
 function keepPresetInView(link, behavior) {
   const linkBounds = link.getBoundingClientRect();
   const listBounds = presetList.getBoundingClientRect();
@@ -323,22 +331,13 @@ function updateStory(time) {
     }
     stage.dataset.scene = step;
     stage.dataset.pose = chapters[step].dataset.pose;
-    stage.style.setProperty('--poster-view', `${step * 100 / last}%`);
+    stage.style.setProperty('--poster-view', `${Number(chapters[step].dataset.poster) * 100 / lastPosterFrame}%`);
     interactiveUrl.searchParams.set('pose', stage.dataset.pose);
     interactiveUrl.searchParams.set('lang', language);
     interactive.href = interactiveUrl.href;
     active = step;
   }
   viewer?.render(views[index], views[next], t, breath, screenDamaged, openingPower, yawOffset);
-
-  if (finale !== 'revealed' || actualY < stopPositions[last] - 1) {
-    simulationNote.hidden = true;
-  } else if (simulationNote.hidden) {
-    // Let the fully open frame with the fault paint before showing the note.
-    requestAnimationFrame(() => {
-      if (finale === 'revealed' && scrollY >= stopPositions[last] - 1) simulationNote.hidden = false;
-    });
-  }
 
   for (let chapter = 0; chapter < copies.length; chapter += 1) {
     const visibility = reduced ? Number(override === null || chapter === step)
@@ -376,24 +375,43 @@ try {
 
 window.addEventListener('scroll', requestFrame, { passive: true });
 window.addEventListener('wheel', event => {
-  if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  if (event.defaultPrevented || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
   const now = performance.now();
   if (now - lastWheelAt > wheelGestureGap) {
     gesture += 1;
     wheelStartedAt = now;
   }
   lastWheelAt = now;
-  // A passive wheel delivery may arrive just after the scroll that caused the jam.
-  if (event.deltaY > 0 && gesture !== jammedGesture && wheelStartedAt >= jamStartedAt + wheelSettleTime) queueOpening();
-}, { passive: true });
+  if (event.deltaY <= 0) return;
+
+  // A trackpad's momentum belongs to the same gesture, including when it lands at Price.
+  if (steppedWheelGesture === gesture || (event.cancelable && advanceChapter())) {
+    steppedWheelGesture = gesture;
+    if (event.cancelable) event.preventDefault();
+    return;
+  }
+
+  // A wheel delivery may arrive just after the native scroll that caused the jam.
+  if (gesture !== jammedGesture && wheelStartedAt >= jamStartedAt + wheelSettleTime) queueOpening();
+}, { passive: false });
 window.addEventListener('touchstart', event => {
-  swipe = event.touches.length === 1 ? { id: ++gesture, y: event.touches[0].clientY } : null;
+  const touch = event.touches[0];
+  swipe = event.touches.length === 1 ? { id: ++gesture, x: touch.clientX, y: touch.clientY, stepped: false } : null;
 }, { passive: true });
 window.addEventListener('touchmove', event => {
-  if (swipe && swipe.id !== jammedGesture && event.touches.length === 1 && swipe.y - event.touches[0].clientY > 16) {
-    queueOpening();
+  if (!swipe || event.defaultPrevented || event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  const distance = swipe.y - touch.clientY;
+  const movingDown = distance > Math.max(5, Math.abs(swipe.x - touch.clientX));
+
+  if (swipe.stepped || (movingDown && event.cancelable && advanceChapter())) {
+    swipe.stepped = true;
+    if (event.cancelable) event.preventDefault();
+    return;
   }
-}, { passive: true });
+
+  if (swipe.id !== jammedGesture && distance > 16) queueOpening();
+}, { passive: false });
 window.addEventListener('touchend', () => {
   swipe = null;
   vibrateIfPending();
